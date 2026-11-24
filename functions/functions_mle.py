@@ -2,9 +2,13 @@
 #
 # Functions that fit a life distribution (exponential, Weibull, gamma or
 # lognormal) to failure data by maximum likelihood, and then test the fit with
-# chi-squared. They work on a cross-tabulation: a DataFrame with one row per
-# time interval and the columns `lower`, `upper` and `r_obs` (the number of
-# failures in that interval). They also work on a list of exact failure times.
+# chi-squared.
+#
+# The easy case is a list (or Series) of exact failure times:
+#   get_mle(times, dist = "weibull")
+# They also work on a cross-tabulation: a DataFrame with one row per time
+# interval and the columns `lower`, `upper` and `r_obs` (the number of failures
+# in that interval). get_fit() and get_expected() take the cross-tabulation.
 #
 # Units still running when the test ended are counted too. Tell the functions
 # how many units were on test (`n_total`) and when the test stopped (`tmax`).
@@ -21,9 +25,11 @@
 # Load it, from the top of the project folder:
 #   import sys
 #   sys.path.append("functions")
-#   from functions_mle import get_fit
+#   from functions_mle import get_mle, get_fit
 #
 # Then try:
+#   times = [72, 119, 31, 210, 15, 98, 160, 44]   # hours to failure
+#   get_mle(times, dist = "weibull")               # fit one family to the times
 #   import pandas as pd
 #   crops = pd.DataFrame({"lower": [0, 40, 80, 120, 160],
 #                         "upper": [40, 80, 120, 160, 200],
@@ -34,7 +40,7 @@
 #
 # What is in here:
 #   plife(), dlife(), qlife(), rlife(), hlife()  the four distributions
-#   get_mle()      fit one distribution
+#   get_mle()      fit one distribution, to failure times or a crosstab
 #   get_expected() observed and expected failures, by interval
 #   get_chisq()    chi-squared test of a fit
 #   get_fit()      fit and test all four distributions at once
@@ -276,14 +282,32 @@ def _check_data(data, t, n_total, tmax, np_):
   return True
 
 
+def _is_times(x):
+  # A plain vector of numbers: a list, tuple, 1-D numpy array or pandas Series
+  # (never a DataFrame). True or False.
+  if isinstance(x, pd.Series):
+    return pd.api.types.is_numeric_dtype(x) and not pd.api.types.is_bool_dtype(x)
+  if not isinstance(x, (list, tuple, np.ndarray)):
+    return False
+  try:
+    a = np.asarray(x)
+  except (ValueError, TypeError):
+    return False
+  return a.ndim == 1 and np.issubdtype(a.dtype, np.number) and not np.issubdtype(a.dtype, np.bool_)
+
+
 def get_mle(data = None, t = None, n_total = None, tmax = None,
             dist = "exponential", lik = "interval"):
   """
   Fit a life distribution by maximum likelihood.
 
   Parameters:
-    data: a DataFrame with `lower`, `upper`, `r_obs` (one row per interval)
-    t: instead of `data`: a list of exact failure times
+    data: a list of exact failure times: the easy case, as in
+      get_mle(times, dist = "weibull"). A tuple, 1-D numpy array or pandas
+      Series works too. Or a cross-tabulation: a DataFrame with `lower`,
+      `upper`, `r_obs` (one row per interval).
+    t: the same failure times, by name: get_mle(t = times). Give the times
+      once, as the first argument or as `t`, not both.
     n_total: units on test. Default: the number of failures (complete data).
     tmax: time the unfailed units were still running. Default: the largest
       `upper` (or the largest `t`). Time-censored: the planned end of the test.
@@ -297,8 +321,15 @@ def get_mle(data = None, t = None, n_total = None, tmax = None,
     `lambda`), `loglik`, `np`, `r`, `n_total`, `tmax`, `lik`, `converged`.
   """
   # Testing values
+  # get_mle([72, 119, 31, 210, 15, 98, 160, 44], dist = "weibull")      # failure times
   # crops = pd.DataFrame({"lower": range(0, 200, 40), "upper": range(40, 201, 40), "r_obs": [18, 14, 10, 5, 3]})
   # get_mle(data = crops, n_total = 75, tmax = 200, dist = "weibull")   # m 0.832, c 172.9
+
+  # A plain vector of numbers first is a vector of failure times: use it as `t`
+  if _is_times(data):
+    if t is not None:
+      raise ValueError("Give the failure times once: as the first argument or as `t`, not both.")
+    t, data = data, None
 
   # Check the family first, so a typo gets a clear message
   if not (isinstance(dist, str) and dist in _life_names):

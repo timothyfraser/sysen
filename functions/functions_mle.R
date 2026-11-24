@@ -2,9 +2,13 @@
 #
 # Functions that fit a life distribution (exponential, Weibull, gamma or
 # lognormal) to failure data by maximum likelihood, and then test the fit with
-# chi-squared. They work on a cross-tabulation: a tibble with one row per
-# time interval and the columns `lower`, `upper` and `r_obs` (the number of
-# failures in that interval). They also work on a vector of exact failure times.
+# chi-squared.
+#
+# The easy case is a vector of exact failure times:
+#   get_mle(times, dist = "weibull")
+# They also work on a cross-tabulation: a tibble with one row per time interval
+# and the columns `lower`, `upper` and `r_obs` (the number of failures in that
+# interval). get_fit() and get_expected() take the cross-tabulation.
 #
 # Units still running when the test ended are counted too. Tell the functions
 # how many units were on test (`n_total`) and when the test stopped (`tmax`).
@@ -19,6 +23,8 @@
 #   source("functions/functions_mle.R")
 #
 # Then try:
+#   times = c(72, 119, 31, 210, 15, 98, 160, 44)   # hours to failure
+#   get_mle(times, dist = "weibull")                # fit one family to the times
 #   crops = tibble(lower = seq(0, 160, 40), upper = lower + 40,
 #                  r_obs = c(18, 14, 10, 5, 3))
 #   get_fit(data = crops, n_total = 75, tmax = 200)  # does each family fit?
@@ -27,7 +33,7 @@
 #
 # What is in here:
 #   plife(), dlife(), qlife(), rlife(), hlife()  the four distributions
-#   get_mle()      fit one distribution
+#   get_mle()      fit one distribution, to failure times or a crosstab
 #   get_expected() observed and expected failures, by interval
 #   get_chisq()    chi-squared test of a fit
 #   get_fit()      fit and test all four distributions at once
@@ -227,8 +233,11 @@ hlife = function(t, dist, ...){
 
 #' @name get_mle
 #' @title Fit a Life Distribution by Maximum Likelihood
-#' @param data a tibble with `lower`, `upper`, `r_obs` (one row per interval, in time order)
-#' @param t instead of `data`: a vector of exact failure times
+#' @param data a vector of exact failure times: the easy case, as in
+#'   get_mle(times, dist = "weibull"). Or a cross-tabulation: a tibble with
+#'   `lower`, `upper`, `r_obs` (one row per interval, in time order).
+#' @param t the same vector of failure times, by name: get_mle(t = times).
+#'   Give the times once, as the first argument or as `t`, not both.
 #' @param n_total units on test. Default: the number of failures (complete data).
 #' @param tmax time the unfailed units were still running. Default: the largest
 #'   `upper` (or the largest `t`). Time-censored: the planned end of the test.
@@ -241,10 +250,20 @@ hlife = function(t, dist, ...){
 #'   `tmax`, `lik`, `converged`.
 
 # Testing values
+# get_mle(c(72, 119, 31, 210, 15, 98, 160, 44), dist = "weibull")      # failure times
 # crops = tibble(lower = seq(0, 160, 40), upper = lower + 40, r_obs = c(18, 14, 10, 5, 3))
 # get_mle(data = crops, n_total = 75, tmax = 200, dist = "weibull")   # m 0.832, c 172.9
 get_mle = function(data = NULL, t = NULL, n_total = NULL, tmax = NULL,
                    dist = "exponential", lik = "interval"){
+
+  # A plain vector of numbers first is a vector of failure times: use it as `t`
+  if(is.numeric(data) && is.null(dim(data)) && !is.data.frame(data)){
+    if(!is.null(t)){
+      stop("Give the failure times once: as the first argument or as `t`, not both.", call. = FALSE)
+    }
+    t = data
+    data = NULL
+  }
 
   # Check the family first, so a typo gets a clear message
   names_par = .life_names[[if(length(dist) == 1 && dist %in% names(.life_names)) dist else ""]]

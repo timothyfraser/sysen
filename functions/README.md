@@ -132,7 +132,7 @@ Each name links to the source, if you're curious how it works.
 | [`qlife`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Quantile: Time by Which a Share p Has Failed |
 | [`rlife`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Random Failure Times |
 | [`hlife`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Cumulative Hazard H(t) |
-| [`get_mle`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Fit One Life Distribution by Maximum Likelihood (crosstab or failure times; censored or complete) |
+| [`get_mle`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Fit One Life Distribution by Maximum Likelihood: `get_mle(times)` for a vector of failure times (the easy case), or a crosstab; censored or complete |
 | [`get_expected`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Observed and Expected Failures by Cell, Including the Last Cell for Units Still Running |
 | [`get_chisq`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Chi-Squared Goodness-of-Fit Test (last cell to infinity, cells merged to 5 expected) |
 | [`get_fit`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.R) | Fit and Test All Four Life Distributions at Once, Highest Log-Likelihood First |
@@ -260,7 +260,7 @@ Each name links to the source, if you're curious how it works.
 | [`qlife`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Quantile: Time by Which a Share p Has Failed |
 | [`rlife`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Random Failure Times |
 | [`hlife`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Cumulative Hazard H(t) |
-| [`get_mle`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Fit One Life Distribution by Maximum Likelihood (crosstab or failure times; censored or complete) |
+| [`get_mle`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Fit One Life Distribution by Maximum Likelihood: `get_mle(times)` for a vector of failure times (the easy case), or a crosstab; censored or complete |
 | [`get_expected`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Observed and Expected Failures by Cell, Including the Last Cell for Units Still Running |
 | [`get_chisq`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Chi-Squared Goodness-of-Fit Test (last cell to infinity, cells merged to 5 expected) |
 | [`get_fit`](https://github.com/timothyfraser/sysen/tree/main/functions/functions_mle.py) | Fit and Test All Four Life Distributions at Once, Highest Log-Likelihood First |
