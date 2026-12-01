@@ -1,0 +1,9 @@
+id,event,type
+1,T,top
+2,G1,and
+3,G2,or
+4,G3,or
+5,A,not
+6,B,not
+7,A,not
+8,C,not

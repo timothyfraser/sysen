@@ -184,8 +184,25 @@ BULB = {
     "E": ("basic", ["E"], "E · Wire fails open", "lambda = 1.0e-9 per hr, T = 2 hr, P = 2.0e-9", []),
 }
 
+PROPELLER = {
+    "T": ("top", ["T"], "T · TOP event", "The propeller system fails. MOCUS starts here: write the top gate, G1, in row 1.", ["G1"]),
+    "G1": ("and", ["G1"], "G1 · AND gate", "Both G2 and G3 must fail: replace G1 with G2, G3 on ONE row.", ["G2", "G3"]),
+    "G2": ("or", ["G2"], "G2 · OR gate", "A, B or C: replace G2 by three rows, one per input.", ["A", "B1", "C1"]),
+    "G3": ("and", ["G3"], "G3 · AND gate", "Both G4 and C must fail: replace G3 with G4, C on the same row.", ["G4", "C2"]),
+    "G4": ("or", ["G4"], "G4 · OR gate", "D or B: replace G4 by two rows, one per input.", ["D", "B2"]),
+    "A": ("basic", ["A"], "A · basic event", "Under G2 only.", []),
+    "B1": ("basic", ["B"], "B · repeated basic event", "Appears under G2 and under G4.", []),
+    "C1": ("basic", ["C"], "C · repeated basic event", "Appears under G2 and under G3.", []),
+    "D": ("basic", ["D"], "D · basic event", "Under G4 only.", []),
+    "B2": ("basic", ["B"], "B · repeated basic event", "The same event B as under G2.", []),
+    "C2": ("basic", ["C"], "C · repeated basic event", "The same event C as under G2.", []),
+}
+
 # name: (spec, root, title, desc, leaf spacing, level height, box width, font size)
 TREES = {
+    "propeller": (PROPELLER, "T", "Propeller system fault tree",
+                  "Top event T over AND gate G1, with inputs G2 and G3. G2 is an OR of events A, B and C. G3 is an AND of "
+                  "gate G4 and event C. G4 is an OR of events D and B.", 84, 116, 80, 26),
     "fire": (FIRE, "top", "Fire detection system fault tree",
              "No signal from the start relay is an OR over DC, the detection system and SR. The detection system is an AND over "
              "heat detection (OR of PS and the fuse plugs, an AND of FP1 to FP4), smoke detection (OR of transfer A and VU) "
