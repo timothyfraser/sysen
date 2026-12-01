@@ -27,8 +27,8 @@ EV_R = 24
 
 # name: (kind, x centre, y top, children, tip title, tip text)
 GATES = {
-    "G0": ("or", 300, 8, ["1", "G1", "2"], "G0 · TOP event · OR gate",
-           "The system fails if event 1, event 2 or gate G1 occurs."),
+    "G0": ("or", 300, 8, ["1", "G1", "2"], "G0 · top gate · OR gate",
+           "The top event T happens if event 1, event 2 or gate G1 occurs."),
     "G1": ("or", 300, 152, ["G2", "G3"], "G1 · OR gate",
            "Fails if G2 or G3 fails."),
     "G2": ("and", 170, 296, ["G4", "G5"], "G2 · AND gate",
@@ -87,10 +87,13 @@ def gate_symbol(kind, cx, t):
             f'fill="{RED_TINT2}" stroke="{INK}" stroke-width="2"/>')
 
 
+TOP_DY = 76   # room above G0 for the top event T (Tim 2026-12-01: "G0 is the gate, and above that you need a top event")
+
+
 def build(prefix):
-    out = [f'<svg class="fig" viewBox="0 0 600 640" role="img" aria-labelledby="{prefix}-t {prefix}-d">',
-           f'<title id="{prefix}-t">Textbook fault tree: gates G0 to G6 over basic events 1 to 8</title>',
-           f'<desc id="{prefix}-d">G0 is an OR gate over events 1 and 2 and gate G1. G1 is an OR over G2 and G3. '
+    out = [f'<svg class="fig" viewBox="0 0 600 {640 + TOP_DY}" role="img" aria-labelledby="{prefix}-t {prefix}-d">',
+           f'<title id="{prefix}-t">Textbook fault tree: top event T over gates G0 to G6 and basic events 1 to 8</title>',
+           f'<desc id="{prefix}-d">The top event T sits over G0. G0 is an OR gate over events 1 and 2 and gate G1. G1 is an OR over G2 and G3. '
            'G2 is an AND over G4 (OR of events 4 and 5) and G5 (OR of events 6 and 7). '
            'G3 is an OR over event 3 and G6 (OR of events 6 and 8). Minimal cut sets: 1, 2, 3, 6, 8, {4,7}, {5,7}.</desc>']
     # connectors first, so shapes sit on top
@@ -106,6 +109,12 @@ def build(prefix):
         lines.append(f'<line x1="{min(xs)}" y1="{bus}" x2="{max(xs)}" y2="{bus}"/>')
         for k in kids:
             lines.append(f'<line x1="{x_of(k)}" y1="{bus}" x2="{x_of(k)}" y2="{top_of(k)}"/>')
+    out.append(f'<g id="{prefix}-T" tabindex="0" data-tip-title="T · TOP event" '
+               f'data-tip="The system fails. MOCUS starts here: write the top gate, G0, in row 1.">'
+               f'<rect x="{300-40}" y="8" width="80" height="{BOX_H}" fill="{WHITE}" stroke="{INK}" stroke-width="2"/>'
+               f'<text x="300" y="39" font-size="24" text-anchor="middle" fill="{INK}">T</text></g>')
+    out.append(f'<line x1="300" y1="{8+BOX_H}" x2="300" y2="{8+TOP_DY}" stroke="{INK}" stroke-width="2"/>')
+    out.append(f'<g transform="translate(0,{TOP_DY})">')
     out.append(f'<g stroke="{INK}" stroke-width="2" fill="none">' + "".join(lines) + "</g>")
     for name, (kind, cx, y, kids, title, tip) in GATES.items():
         out.append(f'<g id="{prefix}-{name}" tabindex="0" data-tip-title="{esc(title)}" data-tip="{esc(tip)}">'
@@ -117,6 +126,7 @@ def build(prefix):
         out.append(f'<g id="{prefix}-e{eid}" tabindex="0" data-tip-title="{esc(title)}" data-tip="{esc(tip)}">'
                    f'<circle cx="{cx}" cy="{cy}" r="{EV_R}" fill="{WHITE}" stroke="{RED_DARK}" stroke-width="2.5"/>'
                    f'<text x="{cx}" y="{cy+8}" font-size="24" text-anchor="middle" fill="{INK}">{label}</text></g>')
+    out.append("</g>")
     out.append("</svg>")
     return "\n".join(out)
 
@@ -129,7 +139,8 @@ def build(prefix):
 # right; a parent sits over the middle of its children.
 
 FIRE = {
-    "top": ("or", ["No signal from", "the start relay"], "TOP event · OR gate",
+    "T": ("top", ["T"], "T · TOP event", "The top event: the fire detection system gives no signal to start.", ["top"]),
+    "top": ("or", ["No signal from", "the start relay"], "OR gate under the top event",
             "No signal from the start relay: the DC source fails, the detection system gives no signal, or the start relay fails open.",
             ["DC", "det", "SR"]),
     "DC": ("basic", ["DC"], "DC · basic event", "No current from the DC current source.", []),
@@ -203,8 +214,8 @@ TREES = {
     "propeller": (PROPELLER, "T", "Propeller system fault tree",
                   "Top event T over AND gate G1, with inputs G2 and G3. G2 is an OR of events A, B and C. G3 is an AND of "
                   "gate G4 and event C. G4 is an OR of events D and B.", 84, 116, 80, 26),
-    "fire": (FIRE, "top", "Fire detection system fault tree",
-             "No signal from the start relay is an OR over DC, the detection system and SR. The detection system is an AND over "
+    "fire": (FIRE, "T", "Fire detection system fault tree",
+             "Top event T over: no signal from the start relay is an OR over DC, the detection system and SR. The detection system is an AND over "
              "heat detection (OR of PS and the fuse plugs, an AND of FP1 to FP4), smoke detection (OR of transfer A and VU) "
              "and manual activation (OR of MS, PS and OP).", 74, 128, 168, 22),
     "mocus1": (MOCUS1, "T", "MOCUS example 1 fault tree",
