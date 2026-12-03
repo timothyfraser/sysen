@@ -81,10 +81,13 @@ def svg(annotated=False, uid="hq"):
     a('</g>')
     for (i, j), n in ROOF.items():
         cx = X0 + CW / 2 * (i + j + 1); cy = BASE - CW / 2 * (j - i)
-        a(f'<text x="{cx}" y="{cy+4}" text-anchor="middle" font-size="{13 if n < 3 else 11}" font-weight="700" letter-spacing="-1">{"×" * n}</text>')
+        # big enough to read from the back row; two and three marks are stacked as on the scan
+        pos = {1: [(0, 8, 26)], 2: [(-6, 2, 19), (6, 13, 19)], 3: [(0, -1, 17), (-7, 13, 17), (7, 13, 17)]}[n]
+        for dx, dy, fs in pos:
+            a(f'<text x="{cx+dx}" y="{cy+dy}" text-anchor="middle" font-size="{fs}" font-weight="900">×</text>')
     a(f'<text x="470" y="78" text-anchor="end" font-size="18">Correlations</text>')
     for k, (marks, p) in enumerate((("×××", "&lt; 0.001"), ("××", "&lt; 0.01"), ("×", "&lt; 0.05"))):
-        a(f'<text x="712" y="{66+24*k}" text-anchor="end" font-size="13" font-weight="700" letter-spacing="-1">{marks}</text><text x="720" y="{66+24*k}" font-size="15">{p}</text>')
+        a(f'<text x="716" y="{58+30*k}" text-anchor="end" font-size="21" font-weight="900" letter-spacing="-1">{marks}</text><text x="726" y="{58+30*k}" font-size="19">{p}</text>')
     # grid: direction row, header row, rows, technical importance
     a(f'<g {g} stroke-width="1">')
     for k in range(NC + 1):
